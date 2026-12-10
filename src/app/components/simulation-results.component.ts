@@ -30,7 +30,7 @@ export class SimulationResultsComponent implements AfterViewInit, OnChanges, OnD
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if ((changes['result'] || changes['language']) && this.result && this.charts.length) {
+    if ((changes['result'] || changes['language']) && this.result && this.throughputChart) {
       this.renderCharts(this.result);
     }
   }
@@ -83,3 +83,4 @@ export class SimulationResultsComponent implements AfterViewInit, OnChanges, OnD
     requestAnimationFrame(() => this.charts.forEach(chart => chart.resize()));
   }
 }
+
