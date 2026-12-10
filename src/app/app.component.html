@@ -2,7 +2,7 @@
   <header class="topbar">
     <a class="brand" href="#" aria-label="NodeLab home">
       <span class="brand-mark"><span></span><span></span><span></span></span>
-      <span class="brand-name">nodelab<span class="brand-dot">.</span></span>
+      <span class="brand-name">SimuFlow</span>
     </a>
     <div class="top-divider"></div>
     <div class="workspace-title">
@@ -14,6 +14,7 @@
       <button class="language-switch" type="button" (click)="toggleLanguage()" aria-label="Switch language">
         <span [class.language-active]="language() === 'en'">EN</span><span class="switch-separator">/</span><span [class.language-active]="language() === 'ua'">UA</span>
       </button>
+      <button class="reset-button" type="button" (click)="resetWorkspace()"><span>↻</span> {{ text('reset') }}</button>
       <button class="run-button" type="button" [disabled]="isRunning()" (click)="runSimulation()">
         @if (isRunning()) { <span class="spinner"></span>{{ text('running') }} }
         @else { <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.6a.8.8 0 0 1 1.2-.7l6 4.4a.85.85 0 0 1 0 1.4l-6 4.4A.8.8 0 0 1 5 12.4z" fill="currentColor"/></svg>{{ text('run') }} }
@@ -28,8 +29,12 @@
         <button class="icon-button" type="button" title="Component catalog">⌘</button>
       </div>
       <p class="panel-subtitle">{{ text('dragHint') }}</p>
-      <div class="catalog-list">
-        @for (item of componentCatalog; track item.kind) {
+      <div class="catalog-groups">
+        @for (group of catalogGroups; track group.label) {
+          <section class="catalog-group">
+            <h3>{{ group.label }}</h3>
+            <div class="catalog-list">
+              @for (item of group.items; track item.kind) {
           <button class="catalog-card" type="button" (click)="addNode(item.kind)">
             <span class="component-icon" [class]="'component-icon ' + item.kind">
               @if (item.kind === 'api') { <svg viewBox="0 0 24 24"><path d="M8 5 3 12l5 7M16 5l5 7-5 7M14 3l-4 18"/></svg> }
@@ -40,12 +45,15 @@
             <span class="catalog-copy"><strong>{{ item.name }}</strong><small>{{ item.description }}</small></span>
             <span class="add-symbol">+</span>
           </button>
+              }
+            </div>
+          </section>
         }
       </div>
       <div class="catalog-footer">
         <div class="footer-rule"></div>
         <div class="catalog-note-icon">i</div>
-        <p>Components are visual placeholders.<br>Nothing runs in real infrastructure.</p>
+        <p>{{ text('catalogNote') }}<br>{{ text('catalogNote2') }}</p>
       </div>
     </aside>
 
@@ -61,6 +69,11 @@
 
       <div class="flow-surface">
         <div class="flow-status"><span class="status-dot"></span>{{ text('ready') }}<span class="flow-status-sep">·</span>{{ nodes().length }} {{ text('nodeCount') }}</div>
+        <div class="editor-toolbar" [attr.aria-label]="text('canvasTools')">
+          <button type="button" [class.tool-active]="activeTool() === 'select'" (click)="setTool('select')" [title]="text('selectTool')">↖</button>
+          <button type="button" [class.tool-active]="activeTool() === 'hand'" (click)="setTool('hand')" [title]="text('panTool')">✋</button>
+          <i></i><button type="button" [title]="text('fitTool')">⌗</button><button type="button" [title]="text('addApi')" (click)="addNode('api')">＋</button>
+        </div>
         <f-flow fInitialView fDraggable (fCreateConnection)="onConnectionCreated($event)">
           <f-canvas fZoom>
             <f-connection-for-create />
@@ -95,7 +108,7 @@
         @if (nodes().length === 0) {
           <div class="canvas-empty"><span class="empty-cube">◇</span><strong>Your canvas is ready</strong><small>Add components from the catalog to get started.</small></div>
         }
-        <div class="canvas-legend"><span class="legend-line"></span>Message flow <span class="legend-chip">Drag ports to connect</span></div>
+        <div class="canvas-legend"><span class="legend-line"></span>{{ text('messageFlow') }} <span class="legend-chip">{{ text('dragPorts') }}</span></div>
         <div class="canvas-zoom"><button type="button" aria-label="Zoom out">−</button><span>100%</span><button type="button" aria-label="Zoom in">+</button><i></i><button type="button" aria-label="Fit canvas">⌗</button></div>
       </div>
 
@@ -110,19 +123,19 @@
         </div>
 
         <div class="metric-grid">
-          <article class="metric-card"><span class="metric-label">{{ text('incomingShort') }}</span><strong>{{ metricValue('incoming') }}<small>msg/s</small></strong><span class="metric-foot">Constant load</span></article>
-          <article class="metric-card"><span class="metric-label">{{ text('throughput') }}</span><strong>{{ metricValue('throughput') }}<small>msg/s</small></strong><span class="metric-foot">Processed by pipeline</span></article>
-          <article class="metric-card"><span class="metric-label">{{ text('queueDepth') }}</span><strong>{{ metricValue('queueDepth') }}<small>{{ text('messages') }}</small></strong><span class="metric-foot" [class.foot-warning]="result() && result()!.queueDepth > 0">RabbitMQ backlog</span></article>
-          <article class="metric-card"><span class="metric-label">{{ text('dropped') }}</span><strong>{{ metricValue('dropped') }}<small>{{ text('messages') }}</small></strong><span class="metric-foot">Queue limit exceeded</span></article>
+          <article class="metric-card"><span class="metric-label">{{ text('incomingShort') }}</span><strong>{{ metricValue('incoming') }}<small>msg/s</small></strong><span class="metric-foot">{{ text('constantLoad') }}</span></article>
+          <article class="metric-card"><span class="metric-label">{{ text('throughput') }}</span><strong>{{ metricValue('throughput') }}<small>msg/s</small></strong><span class="metric-foot">{{ text('processedPipeline') }}</span></article>
+          <article class="metric-card"><span class="metric-label">{{ text('queueDepth') }}</span><strong>{{ metricValue('queueDepth') }}<small>{{ text('messages') }}</small></strong><span class="metric-foot" [class.foot-warning]="result() && result()!.queueDepth > 0">{{ text('rabbitBacklog') }}</span></article>
+          <article class="metric-card"><span class="metric-label">{{ text('dropped') }}</span><strong>{{ metricValue('dropped') }}<small>{{ text('messages') }}</small></strong><span class="metric-foot">{{ text('queueExceeded') }}</span></article>
           <article class="metric-card"><span class="metric-label">{{ text('workerUtil') }}</span><strong>{{ metricValue('workerUtil') }}</strong><span class="util-track"><i [style.width.%]="result()?.workerLoad || 0"></i></span></article>
           <article class="metric-card"><span class="metric-label">{{ text('postgresUtil') }}</span><strong>{{ metricValue('postgresUtil') }}</strong><span class="util-track postgres-track"><i [style.width.%]="result()?.postgresLoad || 0"></i></span></article>
         </div>
 
         <div class="chart-grid">
-          <article class="chart-card chart-wide"><div class="chart-heading"><div><strong>{{ text('trafficChart') }}</strong><small>Messages per second</small></div><span class="chart-menu">•••</span></div><div class="chart-wrap"><div #throughputChart class="chart-canvas"></div>@if (!result()) { <div class="chart-empty">{{ text('emptyChart') }}</div> }</div></article>
-          <article class="chart-card"><div class="chart-heading"><div><strong>{{ text('queueChart') }}</strong><small>Messages over time</small></div><span class="chart-color queue-color"></span></div><div class="chart-wrap"><div #queueChart class="chart-canvas"></div>@if (!result()) { <div class="chart-empty">{{ text('emptyChart') }}</div> }</div></article>
-          <article class="chart-card"><div class="chart-heading"><div><strong>{{ text('workerChart') }}</strong><small>Utilization · %</small></div><span class="chart-color worker-color"></span></div><div class="chart-wrap"><div #workerChart class="chart-canvas"></div>@if (!result()) { <div class="chart-empty">{{ text('emptyChart') }}</div> }</div></article>
-          <article class="chart-card"><div class="chart-heading"><div><strong>{{ text('postgresChart') }}</strong><small>Utilization · %</small></div><span class="chart-color postgres-color"></span></div><div class="chart-wrap"><div #postgresChart class="chart-canvas"></div>@if (!result()) { <div class="chart-empty">{{ text('emptyChart') }}</div> }</div></article>
+          <article class="chart-card chart-wide"><div class="chart-heading"><div><strong>{{ text('trafficChart') }}</strong><small>{{ text('messagesPerSecond') }}</small></div><span class="chart-menu">•••</span></div><div class="chart-wrap"><div #throughputChart class="chart-canvas"></div>@if (!result()) { <div class="chart-empty">{{ text('emptyChart') }}</div> }</div></article>
+          <article class="chart-card"><div class="chart-heading"><div><strong>{{ text('queueChart') }}</strong><small>{{ text('messagesOverTime') }}</small></div><span class="chart-color queue-color"></span></div><div class="chart-wrap"><div #queueChart class="chart-canvas"></div>@if (!result()) { <div class="chart-empty">{{ text('emptyChart') }}</div> }</div></article>
+          <article class="chart-card"><div class="chart-heading"><div><strong>{{ text('workerChart') }}</strong><small>{{ text('utilizationPercent') }}</small></div><span class="chart-color worker-color"></span></div><div class="chart-wrap"><div #workerChart class="chart-canvas"></div>@if (!result()) { <div class="chart-empty">{{ text('emptyChart') }}</div> }</div></article>
+          <article class="chart-card"><div class="chart-heading"><div><strong>{{ text('postgresChart') }}</strong><small>{{ text('utilizationPercent') }}</small></div><span class="chart-color postgres-color"></span></div><div class="chart-wrap"><div #postgresChart class="chart-canvas"></div>@if (!result()) { <div class="chart-empty">{{ text('emptyChart') }}</div> }</div></article>
         </div>
         <div class="results-footnote">Local deterministic demo data · no backend or real simulation engine</div>
       </section>
@@ -147,14 +160,14 @@
         } @else if (node.kind === 'postgres') {
           <div class="config-block"><label>{{ text('writeRate') }}</label><div class="number-field"><input type="number" min="1" step="10" [value]="postgresRate()" (input)="setParameter('postgres', $any($event.target).value)"><span>msg/s</span></div><small>Maximum database write throughput</small></div>
         } @else {
-          <div class="config-placeholder"><span>↗</span><p>API is available in the catalog as an architecture placeholder. It does not affect the demo load model.</p></div>
+          <div class="config-placeholder"><span>↗</span><p>{{ text('apiPlaceholder') }}</p></div>
         }
-        <div class="inspector-section"><div class="inspector-section-title">COMPONENT STATUS</div><div class="status-row"><span><i class="status-dot"></i>Ready</span><span class="status-value">Configured</span></div><div class="status-row"><span>Runtime</span><span class="status-value">Visual only</span></div></div>
-        <div class="inspector-section connection-section"><div class="inspector-section-title">CONNECTIONS</div><div class="connection-line"><span class="connection-mini"></span><span>Message stream</span><small>out → in</small></div><p>Connect nodes by dragging the ports on the canvas.</p></div>
+        <div class="inspector-section"><div class="inspector-section-title">{{ text('componentStatus') }}</div><div class="status-row"><span><i class="status-dot"></i>{{ text('readyStatus') }}</span><span class="status-value">{{ text('configured') }}</span></div><div class="status-row"><span>{{ text('runtime') }}</span><span class="status-value">{{ text('visualOnly') }}</span></div></div>
+        <div class="inspector-section connection-section"><div class="inspector-section-title">{{ text('connections') }}</div><div class="connection-line"><span class="connection-mini"></span><span>{{ text('messageStream') }}</span><small>{{ text('outToIn') }}</small></div><p>{{ text('connectionHelp') }}</p></div>
       } @else {
         <div class="inspector-empty"><span>◇</span><strong>{{ text('noSelection') }}</strong></div>
       }
-      <div class="inspector-bottom"><span class="shield-icon">✓</span><span>Local sandbox<br><small>Nothing leaves this browser</small></span></div>
+      <div class="inspector-bottom"><span class="shield-icon">✓</span><span>{{ text('localSandbox') }}<br><small>{{ text('nothingLeaves') }}</small></span></div>
     </aside>
   </main>
 </div>

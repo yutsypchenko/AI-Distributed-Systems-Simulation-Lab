@@ -29,7 +29,7 @@ type SimulationResult = {
   standalone: true,
   imports: [CommonModule, FFlowModule],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.css'
+  styleUrls: ['./app.component.css', './app.theme.css']
 })
 export class AppComponent implements AfterViewInit, OnDestroy {
   @ViewChild('throughputChart') private throughputChart!: ElementRef<HTMLDivElement>;
@@ -48,6 +48,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     { id: 'edge-wp', source: 'out-worker-1', target: 'in-postgres-1' }
   ]);
   readonly selectedNodeId = signal('rabbit-1');
+  readonly activeTool = signal('hand');
   readonly incomingLoad = signal(760);
   readonly duration = signal(60);
   readonly queueMax = signal(12000);
@@ -77,6 +78,39 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     const words: Record<string, [string, string]> = {
       workspace: ['Architecture workspace', 'Архітектурний простір'],
       catalog: ['Components', 'Компоненти'],
+      network: ['TRAFFIC & EDGE', 'ТРАФІК ТА МЕРЕЖА'],
+      messaging: ['MESSAGING', 'ПОВІДОМЛЕННЯ'],
+      compute: ['COMPUTE', 'ОБЧИСЛЕННЯ'],
+      data: ['DATA', 'ДАНІ'],
+      reset: ['Reset', 'Скинути'],
+      selectTool: ['Select', 'Вибрати'],
+      panTool: ['Pan', 'Переміщення'],
+      fitTool: ['Fit view', 'Умістити'],
+      canvasTools: ['Canvas tools', 'Інструменти полотна'],
+      addApi: ['Add API node', 'Додати вузол API'],
+      catalogNote: ['Components are visual placeholders.', 'Компоненти є візуальними макетами.'],
+      catalogNote2: ['Nothing runs in real infrastructure.', 'Реальна інфраструктура не запускається.'],
+      messageFlow: ['Message flow', 'Потік повідомлень'],
+      dragPorts: ['Drag ports to connect', 'Перетягніть порти для з’єднання'],
+      constantLoad: ['Constant load', 'Постійне навантаження'],
+      processedPipeline: ['Processed by pipeline', 'Оброблено конвеєром'],
+      rabbitBacklog: ['RabbitMQ backlog', 'Черга RabbitMQ'],
+      queueExceeded: ['Queue limit exceeded', 'Перевищено ліміт черги'],
+      messagesPerSecond: ['Messages per second', 'Повідомлень за секунду'],
+      messagesOverTime: ['Messages over time', 'Повідомлення з часом'],
+      utilizationPercent: ['Utilization · %', 'Завантаження · %'],
+      apiPlaceholder: ['API is available in the catalog as an architecture placeholder. It does not affect the demo load model.', 'API доступний у каталозі як макет архітектури. Він не впливає на демо-модель навантаження.'],
+      componentStatus: ['COMPONENT STATUS', 'СТАН КОМПОНЕНТА'],
+      readyStatus: ['Ready', 'Готовий'],
+      configured: ['Configured', 'Налаштований'],
+      runtime: ['Runtime', 'Середовище виконання'],
+      visualOnly: ['Visual only', 'Лише візуалізація'],
+      connections: ['CONNECTIONS', 'З’ЄДНАННЯ'],
+      messageStream: ['Message stream', 'Потік повідомлень'],
+      outToIn: ['out → in', 'вихід → вхід'],
+      connectionHelp: ['Connect nodes by dragging the ports on the canvas.', 'З’єднайте вузли, перетягуючи порти на полотні.'],
+      localSandbox: ['Local sandbox', 'Локальне середовище'],
+      nothingLeaves: ['Nothing leaves this browser', 'Дані не залишають цей браузер'],
       dragHint: ['Click to add · drag to arrange', 'Натисніть, щоб додати · перетягніть для впорядкування'],
       ready: ['READY TO SIMULATE', 'ГОТОВО ДО СИМУЛЯЦІЇ'],
       incoming: ['Incoming load', 'Вхідне навантаження'],
@@ -138,6 +172,39 @@ export class AppComponent implements AfterViewInit, OnDestroy {
       name: this.nodeName(kind),
       description: this.nodeDescription(kind)
     }));
+  }
+
+  get catalogGroups(): { label: string; items: { kind: NodeKind; name: string; description: string }[] }[] {
+    const catalog = this.componentCatalog;
+    return [
+      { label: this.text('network'), items: catalog.filter(item => item.kind === 'api' || item.kind === 'rabbit') },
+      { label: this.text('compute'), items: catalog.filter(item => item.kind === 'worker') },
+      { label: this.text('data'), items: catalog.filter(item => item.kind === 'postgres') }
+    ];
+  }
+
+  setTool(tool: string): void {
+    this.activeTool.set(tool);
+  }
+
+  resetWorkspace(): void {
+    this.nodes.set([
+      { id: 'rabbit-1', kind: 'rabbit', position: { x: 55, y: 170 } },
+      { id: 'worker-1', kind: 'worker', position: { x: 360, y: 170 } },
+      { id: 'postgres-1', kind: 'postgres', position: { x: 665, y: 170 } }
+    ]);
+    this.connections.set([
+      { id: 'edge-rw', source: 'out-rabbit-1', target: 'in-worker-1' },
+      { id: 'edge-wp', source: 'out-worker-1', target: 'in-postgres-1' }
+    ]);
+    this.selectedNodeId.set('rabbit-1');
+    this.queueMax.set(12000);
+    this.workerRate.set(700);
+    this.postgresRate.set(520);
+    this.incomingLoad.set(760);
+    this.duration.set(60);
+    this.result.set(null);
+    this.chartHint.set('');
   }
 
   toggleLanguage(): void {
