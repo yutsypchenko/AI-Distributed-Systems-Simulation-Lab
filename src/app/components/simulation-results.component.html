@@ -1,0 +1,27 @@
+<section class="results-section">
+  <div class="results-heading">
+    <div><span class="section-title">{{ t('results') }}</span><span class="demo-badge"><i></i>{{ t('demo') }}</span></div>
+    @if (result) {
+      <span class="completed-label"><i></i>{{ chartHint === 'bottleneck' ? t('bottleneck') : t('allClear') }}</span>
+    } @else {
+      <span class="not-run-label">NO RUN YET</span>
+    }
+  </div>
+
+  <div class="metric-grid">
+    <article class="metric-card"><span class="metric-label">{{ t('incomingShort') }}</span><strong>{{ metricValue('incoming') }}<small>msg/s</small></strong><span class="metric-foot">{{ t('constantLoad') }}</span></article>
+    <article class="metric-card"><span class="metric-label">{{ t('throughput') }}</span><strong>{{ metricValue('throughput') }}<small>msg/s</small></strong><span class="metric-foot">{{ t('processedPipeline') }}</span></article>
+    <article class="metric-card"><span class="metric-label">{{ t('queueDepth') }}</span><strong>{{ metricValue('queueDepth') }}<small>{{ t('messages') }}</small></strong><span class="metric-foot" [class.foot-warning]="result && result.queueDepth > 0">{{ t('rabbitBacklog') }}</span></article>
+    <article class="metric-card"><span class="metric-label">{{ t('dropped') }}</span><strong>{{ metricValue('dropped') }}<small>{{ t('messages') }}</small></strong><span class="metric-foot">{{ t('queueExceeded') }}</span></article>
+    <article class="metric-card"><span class="metric-label">{{ t('workerUtil') }}</span><strong>{{ metricValue('workerUtil') }}</strong><span class="util-track"><i [style.width.%]="result?.workerLoad || 0"></i></span></article>
+    <article class="metric-card"><span class="metric-label">{{ t('postgresUtil') }}</span><strong>{{ metricValue('postgresUtil') }}</strong><span class="util-track postgres-track"><i [style.width.%]="result?.postgresLoad || 0"></i></span></article>
+  </div>
+
+  <div class="chart-grid">
+    <article class="chart-card chart-wide"><div class="chart-heading"><div><strong>{{ t('trafficChart') }}</strong><small>{{ t('messagesPerSecond') }}</small></div><span class="chart-menu">•••</span></div><div class="chart-wrap"><div #throughputChart class="chart-canvas"></div>@if (!result) { <div class="chart-empty">{{ t('emptyChart') }}</div> }</div></article>
+    <article class="chart-card"><div class="chart-heading"><div><strong>{{ t('queueChart') }}</strong><small>{{ t('messagesOverTime') }}</small></div><span class="chart-color queue-color"></span></div><div class="chart-wrap"><div #queueChart class="chart-canvas"></div>@if (!result) { <div class="chart-empty">{{ t('emptyChart') }}</div> }</div></article>
+    <article class="chart-card"><div class="chart-heading"><div><strong>{{ t('workerChart') }}</strong><small>{{ t('utilizationPercent') }}</small></div><span class="chart-color worker-color"></span></div><div class="chart-wrap"><div #workerChart class="chart-canvas"></div>@if (!result) { <div class="chart-empty">{{ t('emptyChart') }}</div> }</div></article>
+    <article class="chart-card"><div class="chart-heading"><div><strong>{{ t('postgresChart') }}</strong><small>{{ t('utilizationPercent') }}</small></div><span class="chart-color postgres-color"></span></div><div class="chart-wrap"><div #postgresChart class="chart-canvas"></div>@if (!result) { <div class="chart-empty">{{ t('emptyChart') }}</div> }</div></article>
+  </div>
+  <div class="results-footnote">Local deterministic demo data · no backend or real simulation engine</div>
+</section>

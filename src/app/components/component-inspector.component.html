@@ -1,0 +1,28 @@
+<aside class="inspector-panel">
+  <div class="panel-heading inspector-heading"><div><span class="eyebrow">{{ t('selected') }}</span></div><button class="icon-button" type="button" title="Inspector options">···</button></div>
+  @if (node; as selected) {
+    <div class="selected-component">
+      <span class="component-icon inspector-icon" [class]="'component-icon inspector-icon ' + selected.kind">
+        @if (selected.kind === 'api') { <span>&lt;/&gt;</span> }
+        @if (selected.kind === 'rabbit') { <svg viewBox="0 0 24 24"><path d="M4 8.5h16M4 15.5h16M7 5v3.5M17 5v3.5M7 15.5V19M17 15.5V19"/></svg> }
+        @if (selected.kind === 'worker') { <svg viewBox="0 0 24 24"><path d="M9 4.5a3 3 0 0 1 6 0v1H9zM8 5.5h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z"/><path d="M9 11h6M9 15h3"/></svg> }
+        @if (selected.kind === 'postgres') { <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-13"/></svg> }
+      </span>
+      <div><strong>{{ nodeName(selected.kind) }}</strong><small>{{ nodeDescription(selected.kind) }}</small></div>
+    </div>
+    @if (selected.kind === 'rabbit') {
+      <div class="config-block"><label>{{ t('queueLimit') }}</label><div class="number-field"><input type="number" min="1" step="100" [value]="queueMax" (input)="updateParameter('rabbit', $event)"><span>{{ t('messages') }}</span></div><small>Maximum messages held before drops</small></div>
+    } @else if (selected.kind === 'worker') {
+      <div class="config-block"><label>{{ t('workerRate') }}</label><div class="number-field"><input type="number" min="1" step="10" [value]="workerRate" (input)="updateParameter('worker', $event)"><span>msg/s</span></div><small>Messages this worker can process</small></div>
+    } @else if (selected.kind === 'postgres') {
+      <div class="config-block"><label>{{ t('writeRate') }}</label><div class="number-field"><input type="number" min="1" step="10" [value]="postgresRate" (input)="updateParameter('postgres', $event)"><span>msg/s</span></div><small>Maximum database write throughput</small></div>
+    } @else {
+      <div class="config-placeholder"><span>↗</span><p>{{ t('apiPlaceholder') }}</p></div>
+    }
+    <div class="inspector-section"><div class="inspector-section-title">{{ t('componentStatus') }}</div><div class="status-row"><span><i class="status-dot"></i>{{ t('readyStatus') }}</span><span class="status-value">{{ t('configured') }}</span></div><div class="status-row"><span>{{ t('runtime') }}</span><span class="status-value">{{ t('visualOnly') }}</span></div></div>
+    <div class="inspector-section connection-section"><div class="inspector-section-title">{{ t('connections') }}</div><div class="connection-line"><span class="connection-mini"></span><span>{{ t('messageStream') }}</span><small>{{ t('outToIn') }}</small></div><p>{{ t('connectionHelp') }}</p></div>
+  } @else {
+    <div class="inspector-empty"><span>◇</span><strong>{{ t('noSelection') }}</strong></div>
+  }
+  <div class="inspector-bottom"><span class="shield-icon">✓</span><span>{{ t('localSandbox') }}<br><small>{{ t('nothingLeaves') }}</small></span></div>
+</aside>
