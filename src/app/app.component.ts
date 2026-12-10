@@ -143,6 +143,7 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   toggleLanguage(): void {
     this.language.update(value => value === 'en' ? 'ua' : 'en');
     document.documentElement.lang = this.language() === 'en' ? 'en' : 'uk';
+    if (this.result()) this.renderCharts(this.result()!);
   }
 
   nodeName(kind: NodeKind): string {
@@ -176,13 +177,15 @@ export class AppComponent implements AfterViewInit, OnDestroy {
   }
 
   onConnectionCreated(event: FCreateConnectionEvent): void {
-    if (!event.fInputId || event.fInputId === event.fOutputId) return;
+    const inputId = event.fInputId;
+    const outputId = event.fOutputId;
+    if (!inputId || inputId === outputId) return;
     this.connections.update(items => {
-      const exists = items.some(item => item.source === event.fOutputId && item.target === event.fInputId);
+      const exists = items.some(item => item.source === outputId && item.target === inputId);
       return exists ? items : [...items, {
         id: 'edge-' + Date.now(),
-        source: event.fOutputId,
-        target: event.fInputId
+        source: outputId,
+        target: inputId
       }];
     });
   }
@@ -292,3 +295,4 @@ export class AppComponent implements AfterViewInit, OnDestroy {
     return values[key] || '—';
   }
 }
+

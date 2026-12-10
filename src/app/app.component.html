@@ -16,7 +16,7 @@
       </button>
       <button class="run-button" type="button" [disabled]="isRunning()" (click)="runSimulation()">
         @if (isRunning()) { <span class="spinner"></span>{{ text('running') }} }
-        @else { <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.6a.8.8 0 0 1 1.2-.7l6 4.4a.85.85 0 0 1 0 1.4l-6 4.4A.8.8 0 0 1 5 12.4z" fill="currentColor"/></svg>{{ text('run') }}
+        @else { <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.6a.8.8 0 0 1 1.2-.7l6 4.4a.85.85 0 0 1 0 1.4l-6 4.4A.8.8 0 0 1 5 12.4z" fill="currentColor"/></svg>{{ text('run') }} }
       </button>
     </div>
   </header>
@@ -103,7 +103,7 @@
         <div class="results-heading">
           <div><span class="section-title">{{ text('results') }}</span><span class="demo-badge"><i></i>{{ text('demo') }}</span></div>
           @if (result()) {
-            <span class="completed-label"><i></i>{{ text('allClear') === text('chartHint') ? '' : (chartHint() === 'bottleneck' ? text('bottleneck') : text('allClear')) }}</span>
+            <span class="completed-label"><i></i>{{ chartHint() === 'bottleneck' ? text('bottleneck') : text('allClear') }}</span>
           } @else {
             <span class="not-run-label">NO RUN YET</span>
           }
@@ -158,3 +158,4 @@
     </aside>
   </main>
 </div>
+
